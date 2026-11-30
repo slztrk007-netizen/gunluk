@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffb3d1"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="Günlük">
+<meta name="theme-color" content="#ffb3d1"><link rel="manifest" href="manifest.webmanifest"><script defer src="firebase-ayar.js"></script><script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="Günlük">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat&family=Patrick+Hand&family=Indie+Flower&family=Dancing+Script&display=swap">
@@ -96,10 +96,15 @@ body[data-kagit=kraft]{--sayfa:#f1e0bf}body[data-kagit=nane]{--sayfa:#e6f6ec}
 .ses{cursor:pointer;background:#ffffff99;border-radius:10px;padding:0 6px;user-select:none}
 #kilit{position:fixed;inset:0;z-index:99;background:var(--arka);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 #kilit input{font-size:28px;text-align:center;width:150px;letter-spacing:8px}
+#giris{position:fixed;inset:0;z-index:98;background:var(--arka);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px}
+#giris input{font-size:16px;padding:8px 12px;border:1px solid var(--cizgi);border-radius:999px;width:min(80vw,260px)}
+#gHata{color:#d33;font-size:.85rem;min-height:1.2em;text-align:center}
 #uyari{background:#fff3a3;color:#5a4a63;border-radius:12px;padding:6px 10px;font-size:.85rem;text-align:center;margin:4px 0}
 .tkv{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
 .tkv button{padding:6px 0;box-shadow:none;border-radius:8px;background:#fff8;min-height:44px}
 #yazdirAlan{display:none}
+#oynatici{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:20;display:flex;gap:8px;align-items:center;background:#fffffff2;padding:6px 10px;border-radius:999px;box-shadow:0 4px 14px #0004;width:min(92vw,340px)}
+#oynatici input{flex:1;min-width:0}body.koyu #oynatici{background:#3a3342}
 @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body>*:not(#yazdirAlan){display:none!important}#yazdirAlan{display:block}.ypg{page-break-after:always;padding:20px;font-size:16px;line-height:1.6;white-space:pre-wrap;color:#333}.ypg img{max-width:100%}.ypg img.foto{position:static!important;width:50%!important}.ypk{height:95vh;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:bold;text-align:center;page-break-after:always;background-size:cover;background-position:center}}
 /* ===== TELEFON ===== */
 @media (max-width:760px){
@@ -133,9 +138,10 @@ input[type=text],input[type=date],select{font-size:16px;padding:7px 12px}
 </style>
 </head>
 <body>
+<div id="giris" class="gizli"><div style="font-size:3rem">📔</div><b>Sesli Günlük</b><input type="text" id="gAd" placeholder="Kullanıcı adı" autocapitalize="none" autocomplete="username"><input type="password" id="gSif" placeholder="Şifre (en az 6 karakter)" autocomplete="current-password"><div id="gHata"></div><div style="display:flex;gap:8px"><button id="gGiris">Giriş yap</button><button id="gKayit">Üye ol</button></div><button id="gYerel">Üye olmadan devam et</button><div class="kucukNot">Yazıların şifrenle şifrelenir. Şifreni unutursan yazıların geri getirilemez.</div></div>
 <div id="kilit" class="gizli"><div style="font-size:3rem">🔒</div><div>Günlük kilitli</div><input id="pinGir" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"><div id="pinHata"></div></div>
 <h1>🌈 Sesli Günlüğüm</h1>
-<div id="uyari" class="gizli"></div><button id="kurBtn" class="gizli">📲 Ana ekrana ekle</button>
+<div id="uyari" class="gizli"></div><button id="kurBtn" class="gizli">📲 Ana ekrana ekle</button><div id="bulutDurum" class="kucukNot"></div>
 
 <div id="kapakEkrani">
   <div id="kapak">
@@ -184,7 +190,7 @@ input[type=text],input[type=date],select{font-size:16px;padding:7px 12px}
       <select id="sablon"><option value="">📝 Şablon</option><option value="0">3 minnettarlık</option><option value="1">En iyi an</option><option value="2">Bugün öğrendim</option><option value="3">Yarın hedefim</option><option value="4">Nasıl hissettim</option></select>
       <button id="sesKayitBtn">🔴 Ses kaydı</button>
       <select id="kagit"><option value="cizgili">Çizgili</option><option value="kare">Kareli</option><option value="nokta">Noktalı</option><option value="duz">Düz</option><option value="kraft">Kraft</option><option value="nane">Nane</option></select>
-      <button id="koyuBtn">🌙 Koyu</button><button id="takvimBtn">🗓️ Takvim</button><button id="pdfBtn">📄 PDF</button><button id="paylasBtn">📤 Paylaş</button><button id="pinBtn">🔒 PIN</button>
+      <button id="koyuBtn">🌙 Koyu</button><button id="takvimBtn">🗓️ Takvim</button><button id="pdfBtn">📄 PDF</button><button id="paylasBtn">📤 Paylaş</button><button id="hesapBtn">👤 Hesap</button><button id="pinBtn">🔒 PIN</button>
       <button id="kapagaDon">📕 Kapak</button>
       <button id="yedekBtn">💾 Yedekle</button>
       <button id="yukleBtn">📂 Yedek yükle</button>
@@ -276,7 +282,7 @@ veri.cizimler=veri.cizimler||{};veri.ruh=veri.ruh||{};veri.ayar=veri.ayar||{};ve
 veri.kapak.x=veri.kapak.x||50;veri.kapak.y=veri.kapak.y||50;veri.kapak.boy=veri.kapak.boy||32;
 
 // Kayıt
-function kaydet(){clearTimeout(zm);zm=setTimeout(yaz,500)}
+function kaydet(){clearTimeout(zm);zm=setTimeout(yaz,500);bulutPlan()}
 function yaz(){
   try{const s=JSON.stringify(veri);localStorage.setItem(KEY,s);$('depo').textContent='Depo: '+Math.round(s.length/1024)+' KB / ~5000 KB'}
   catch(e){alert('Kayıt alanı doldu! Yedekle düğmesiyle yedek al, daha küçük fotoğraf dene.')}
@@ -771,10 +777,20 @@ $('sesKayitBtn').onclick=async()=>{
     kyt.start();$('sesKayitBtn').textContent='⏹️ Kaydı bitir';$('sesKayitBtn').classList.add('dinliyor');
   }catch(e){kyt=null;alert('Mikrofon izni verilmedi.')}
 };
+let cal=null,calU=null;
+function calKapat(){if(cal){cal.onpause=null;cal.pause();cal=null}if(calU){URL.revokeObjectURL(calU);calU=null}$('oynatici').classList.add('gizli')}
 async function sesCal(id){
+  calKapat();
   const bl=await idbGet(id);if(!bl)return alert('Bu ses kaydı bu cihazda yok (yedek dosyasına ses kayıtları dahil değil).');
-  const u=URL.createObjectURL(bl),a=new Audio(u);a.onended=()=>URL.revokeObjectURL(u);a.play();
+  calU=URL.createObjectURL(bl);const a=cal=new Audio(calU);
+  a.ontimeupdate=()=>{$('oynSlider').value=a.duration?a.currentTime/a.duration*100:0};
+  a.onended=calKapat;
+  a.onpause=()=>{$('oynDur').textContent='▶️'};a.onplay=()=>{$('oynDur').textContent='⏸️'};
+  $('oynatici').classList.remove('gizli');a.play();
 }
+$('oynDur').onclick=()=>{if(cal)cal.paused?cal.play():cal.pause()};
+$('oynBit').onclick=calKapat;
+$('oynSlider').oninput=e=>{if(cal&&cal.duration)cal.currentTime=cal.duration*e.target.value/100};
 // Takvim + seri
 let tk=new Date(bugun.getFullYear(),bugun.getMonth(),1);
 function takvimCiz(){
@@ -825,6 +841,109 @@ $('kurBtn').onclick=async()=>{
 };
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+
+// ===== HESAP + BULUT (Firebase) =====
+let FBO=null,BU=null,AK=null,girisYapiyor=false,btZ;
+const durumB=m=>{$('bulutDurum').textContent=m};
+const b64=u=>{let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(t)};
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const hh=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h+':'+t.length};
+const BOS='{"h":"","c":"","r":""}';
+const EPOSTA=u=>u.includes('@')?u.trim():(u.trim().toLocaleLowerCase('tr').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u').replace(/[^a-z0-9._-]/g,'')||'x')+'@sesligunluk.app';
+const HATA={'auth/email-already-in-use':'Bu kullanıcı adı alınmış.','auth/invalid-credential':'Kullanıcı adı veya şifre yanlış.','auth/wrong-password':'Kullanıcı adı veya şifre yanlış.','auth/user-not-found':'Kullanıcı adı veya şifre yanlış.','auth/weak-password':'Şifre en az 6 karakter olmalı.','auth/network-request-failed':'İnternet bağlantısı yok.','auth/operation-not-allowed':'Firebase\'de E-posta/Şifre girişi açılmamış.'};
+async function anahtarYap(sif,uid){
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(sif),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:new TextEncoder().encode('sg1'+uid),iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},true,['encrypt','decrypt']);
+}
+async function sifrele(o){
+  const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},AK,new TextEncoder().encode(JSON.stringify(o)))),u=new Uint8Array(12+ct.length);
+  u.set(iv);u.set(ct,12);return b64(u);
+}
+async function coz(t){const u=unb64(t);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},AK,u.slice(12))))}
+const paket=k=>k==='_kapak'?JSON.stringify({kapak:veri.kapak,ayar:Object.assign({},veri.ayar,{pin:undefined})}):JSON.stringify({h:veri.sayfalar[k]||'',c:veri.cizimler[k]||'',r:veri.ruh[k]||''});
+const tumK=()=>new Set(['_kapak',...Object.keys(veri.sayfalar),...Object.keys(veri.cizimler),...Object.keys(veri.ruh),...Object.keys(veri.bulutH||{})]);
+const degisti=k=>{const p=paket(k),e=(veri.bulutH||{})[k];return e===undefined?(k==='_kapak'||p!==BOS):hh(p)!==e};
+const kolek=()=>BU.d.collection('users').doc(BU.uid).collection('gunluk');
+function bulutPlan(){if(!BU||!AK)return;clearTimeout(btZ);btZ=setTimeout(bulutItele,3000)}
+async function bulutItele(){
+  if(!BU||!AK)return;durumB('⏳ Eşitleniyor...');veri.bulutH=veri.bulutH||{};veri.bulutT=veri.bulutT||{};
+  try{
+    for(const k of tumK()){
+      if(!degisti(k))continue;
+      const p=paket(k),v=await sifrele(JSON.parse(p)),t=Date.now();
+      if(v.length>1000000){durumB('⚠️ '+k+' sayfası çok büyük (fotoğraf), buluta yüklenemedi');continue}
+      await kolek().doc(k).set({v,t});veri.bulutH[k]=hh(p);veri.bulutT[k]=t;
+    }
+    yaz();durumB('☁️ Eşitlendi');
+  }catch(e){durumB('⚠️ Eşitlenemedi (internet yok?)')}
+}
+function yenidenCiz(){
+  ayarlariUygula();ekUygula();$('kapakYazi').innerText=veri.kapak.yazi||'Günlüğüm';kapakResimUygula();yaziUygula();
+  if($('defter').style.display==='flex')ciz();else tuvalBoyut();
+}
+async function bulutCek(){
+  if(!BU||!AK)return;durumB('⏳ Bulut okunuyor...');veri.bulutH=veri.bulutH||{};veri.bulutT=veri.bulutT||{};
+  try{
+    const q=await kolek().get();let n=0;
+    for(const d of q.docs){
+      const k=d.id,{v,t}=d.data();
+      const bosKapak=k==='_kapak'&&veri.bulutH[k]===undefined&&!veri.kapak.resim&&!veri.kapak.cizim&&typeof veri.kapak.hazir!=='number'&&veri.kapak.yazi==='Günlüğüm';
+      if(degisti(k)&&!bosKapak)continue;
+      if(veri.bulutT[k]===t)continue;
+      const o=await coz(v);
+      if(k==='_kapak'){veri.kapak=o.kapak;Object.assign(veri.ayar,o.ayar)}
+      else{
+        if(o.h)veri.sayfalar[k]=o.h;else delete veri.sayfalar[k];
+        if(o.c)veri.cizimler[k]=o.c;else delete veri.cizimler[k];
+        if(o.r)veri.ruh[k]=o.r;else delete veri.ruh[k];
+      }
+      veri.bulutH[k]=hh(paket(k));veri.bulutT[k]=t;n++;
+    }
+    if(n){yaz();yenidenCiz()}
+    await bulutItele();
+  }catch(e){durumB(e&&e.name==='OperationError'?'⚠️ Şifre uyuşmuyor, yazılar çözülemedi':'⚠️ Bulut okunamadı (internet yok?)')}
+}
+function oturumAc(u){
+  if(veri.uid&&veri.uid!==u.uid){veri={sayfalar:{},ayar:{},kapak:{yazi:'Günlüğüm',resim:'',cizim:''},cizimler:{},ruh:{}};yaz();location.reload();return}
+  crypto.subtle.importKey('raw',unb64(localStorage.sgKey),'AES-GCM',true,['encrypt','decrypt']).then(k=>{
+    AK=k;BU={d:FBO.d,uid:u.uid,ad:(u.email||'').replace('@sesligunluk.app','')};
+    $('giris').classList.add('gizli');$('hesapBtn').textContent='👤 '+BU.ad;
+    if(!veri.uid){veri.uid=u.uid;yaz()}
+    bulutCek();
+  });
+}
+async function girisYap(kayit){
+  const ad=$('gAd').value,sif=$('gSif').value,hata=$('gHata');
+  if(!ad.trim()||sif.length<6)return hata.textContent='Kullanıcı adı yaz, şifre en az 6 karakter olsun.';
+  girisYapiyor=true;hata.textContent='⏳ Bekle...';
+  try{
+    const c=kayit?await FBO.a.createUserWithEmailAndPassword(EPOSTA(ad),sif):await FBO.a.signInWithEmailAndPassword(EPOSTA(ad),sif);
+    const k=await anahtarYap(sif,c.user.uid);localStorage.sgKey=b64(new Uint8Array(await crypto.subtle.exportKey('raw',k)));
+    localStorage.removeItem('sgYerel');hata.textContent='';girisYapiyor=false;oturumAc(c.user);
+  }catch(e){girisYapiyor=false;hata.textContent=HATA[e.code]||('Hata: '+(e.code||e.message))}
+}
+$('gGiris').onclick=()=>girisYap(false);$('gKayit').onclick=()=>girisYap(true);
+$('gYerel').onclick=()=>{localStorage.sgYerel='1';$('giris').classList.add('gizli')};
+$('hesapBtn').onclick=async()=>{
+  if(!FBO)return alert('Hesap özelliği kapalı. firebase-ayar.js dosyasına Firebase ayarlarını yapıştırman gerekiyor.');
+  if(!BU){$('giris').classList.remove('gizli');return}
+  if(!confirm('Çıkış yapılsın mı? Bu cihazdaki günlük silinir, tekrar giriş yapınca buluttan gelir.'))return;
+  await bulutItele();
+  if([...tumK()].some(degisti))return alert('Bazı yazılar buluta yüklenemedi, yazıların kaybolmaması için çıkış yapılmadı. İnterneti kontrol edip tekrar dene.');
+  veri={sayfalar:{},ayar:{},kapak:{yazi:'Günlüğüm',resim:'',cizim:''},cizimler:{},ruh:{}};yaz();localStorage.removeItem('sgKey');
+  await FBO.a.signOut();location.reload();
+};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&BU&&AK)bulutCek()});
+addEventListener('DOMContentLoaded',()=>{
+  if(!(window.FB_AYAR&&window.firebase))return;
+  firebase.initializeApp(FB_AYAR);FBO={a:firebase.auth(),d:firebase.firestore()};
+  FBO.a.onAuthStateChanged(u=>{
+    if(girisYapiyor)return;
+    if(!u){BU=null;AK=null;if(!localStorage.sgYerel)$('giris').classList.remove('gizli');return}
+    if(!localStorage.sgKey){FBO.a.signOut();return}
+    oturumAc(u);
+  });
+});
 ekUygula();kilitle();uyariGoster();
 
 ayarlariUygula();
@@ -832,6 +951,7 @@ $('kapakYazi').innerText=veri.kapak.yazi||'Günlüğüm';
 kapakResimUygula();yaziUygula();
 setTimeout(tuvalBoyut,50);
 </script>
+<div id="oynatici" class="gizli"><button id="oynDur">⏸️</button><input type="range" id="oynSlider" min="0" max="100" value="0" step="0.1"><button id="oynBit">⏹️</button></div>
 <div id="yazdirAlan"></div>
 </body>
 </html>
