@@ -61,7 +61,7 @@ input[type=text],input[type=date],select{font-family:inherit;border:1px solid va
 .cevirAnim .yuz{position:absolute;inset:0;background:var(--sayfa);box-shadow:0 4px 14px #0003;border-radius:4px 16px 16px 4px}
 @keyframes ileriCevir{to{transform:rotateY(-180deg)}}
 @keyframes geriCevir{to{transform:rotateY(180deg)}}
-#altCubuk{display:flex;flex-direction:column;gap:4px;align-items:center;max-width:100%}
+#altCubuk{display:flex;flex-direction:column;gap:4px;align-items:center;max-width:100%;margin-bottom:4px}
 .arac{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;background:#ffffffcc;padding:8px;border-radius:14px;max-width:96vw;align-items:center}
 .arac button{padding:7px 12px;font-size:.9rem;flex:0 0 auto}
 .stickerler{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
@@ -89,12 +89,13 @@ input[type=text],input[type=date],select{font-size:16px;padding:7px 12px}
 .kapakAraclar button{padding:9px 14px}
 .gezin button{padding:10px 14px;flex:0 0 auto}
 .gezin #sayfaBilgi{flex:1}
+.gezin{position:sticky;bottom:0;z-index:10;background:var(--arka);padding:6px 0 calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 8px -6px #0002}
 .acikDefter{width:100%;max-width:560px}
 .yaprak{width:100%;height:max(320px,var(--mh))}
 #sagYaprak{display:none}
 .sayfaYuzu{padding:14px 12px}
 .icerik{padding-bottom:60px}
-#altCubuk{position:sticky;bottom:0;z-index:10;width:100%;background:var(--arka);padding:4px 0 calc(4px + env(safe-area-inset-bottom));box-shadow:0 -6px 8px -6px #0002}
+#altCubuk{position:sticky;top:0;z-index:10;width:100%;background:var(--arka);padding:calc(4px + env(safe-area-inset-top)) 0 4px;box-shadow:0 6px 8px -6px #0002}
 #altCubuk .arac,#altCubuk .stickerler{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;width:100%;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 #altCubuk .stickerler{background:#ffffffcc;border-radius:14px;padding:2px 6px}
 #altCubuk .arac::-webkit-scrollbar,#altCubuk .stickerler::-webkit-scrollbar{display:none}
@@ -130,17 +131,6 @@ input[type=text],input[type=date],select{font-size:16px;padding:7px 12px}
 </div>
 
 <div id="defter">
-  <div class="gezin">
-    <button id="geriBtn">⬅️ Önceki</button>
-    <span id="sayfaBilgi"></span>
-    <button id="ileriBtn">Sonraki ➡️</button>
-  </div>
-
-  <div class="acikDefter" id="acikDefter">
-    <div class="yaprak sol" id="solYaprak"></div>
-    <div class="yaprak sag" id="sagYaprak"></div>
-  </div>
-
   <div id="altCubuk">
     <div id="sesDurum"></div>
     <div class="stickerler" id="stickerler">
@@ -153,6 +143,7 @@ input[type=text],input[type=date],select{font-size:16px;padding:7px 12px}
       <button id="cikBtn">🎭 Çıkartma</button>
       <button id="sCizBtn">✏️ Çiz</button>
       <span class="gizli" id="sCizAr" style="display:flex;gap:6px;align-items:center"><input type="color" id="sFirca" value="#ff5fa2" style="width:36px;height:30px;border:none;background:none;padding:0"> <button id="sSilBtn">🩹 Silgi</button> <button id="sTemizBtn">🗑️ Sil</button></span>
+      <select id="yaziTipi"><option value="">Yazı tipi</option><option value="'Caveat',cursive">El yazısı (Caveat)</option><option value="'Patrick Hand',cursive">El yazısı (Patrick Hand)</option><option value="'Indie Flower',cursive">El yazısı (Indie Flower)</option><option value="'Dancing Script',cursive">Süslü (Dancing Script)</option></select>
       <button data-k="bold"><b>K</b></button>
       <button data-k="italic"><i>İ</i></button>
       <button data-k="underline"><u>A</u></button>
@@ -163,6 +154,18 @@ input[type=text],input[type=date],select{font-size:16px;padding:7px 12px}
       <button id="fBuyut">🔎+</button><button id="fKucult">🔎−</button><button id="fSil">❌ Foto</button>
       <input type="file" id="fotoInput" accept="image/*" class="dosya">
     </div>
+  </div>
+
+
+  <div class="acikDefter" id="acikDefter">
+    <div class="yaprak sol" id="solYaprak"></div>
+    <div class="yaprak sag" id="sagYaprak"></div>
+  </div>
+
+  <div class="gezin">
+    <button id="geriBtn">⬅️ Önceki</button>
+    <span id="sayfaBilgi"></span>
+    <button id="ileriBtn">Sonraki ➡️</button>
   </div>
 
   <div id="ekPanel" class="gizli">
@@ -207,7 +210,6 @@ input[type=text],input[type=date],select{font-size:16px;padding:7px 12px}
         <label>Çizgi aralığı <input type="range" id="rAralik" min="22" max="50" value="32"></label>
         <label class="sadeceMasa">Sayfa boyu <input type="range" id="rBoy" min="360" max="640" value="480"></label>
         <label class="sadeceMasa">Sayfa eni <input type="range" id="rEn" min="260" max="440" value="340"></label>
-        <label>Yazı tipi <select id="yaziTipi"><option value="">Varsayılan</option><option value="'Caveat',cursive">El yazısı (Caveat)</option><option value="'Patrick Hand',cursive">El yazısı (Patrick Hand)</option><option value="'Indie Flower',cursive">El yazısı (Indie Flower)</option><option value="'Dancing Script',cursive">Süslü (Dancing Script)</option></select></label>
         <button id="kapagaDon">📕 Kapak</button>
       </div>
     </div>
