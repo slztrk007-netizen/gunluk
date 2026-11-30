@@ -466,10 +466,24 @@ const secimKorur=b=>{b.addEventListener('mousedown',e=>e.preventDefault())};
 document.querySelectorAll('button[data-k]').forEach(b=>{secimKorur(b);b.onclick=()=>{document.execCommand(b.dataset.k);if(aktif)sakla(aktif)}});
 secimKorur($('vurguBtn'));
 $('vurguBtn').onclick=()=>{
-  const s=getSelection();if(!s.rangeCount||s.isCollapsed)return alert('Önce işaretlemek istediğin yazıyı seç.');
-  const r=s.getRangeAt(0),m=document.createElement('mark');
+  const s=getSelection();let r=null;
+  if(s.rangeCount){let n=s.getRangeAt(0).commonAncestorContainer;if(n.nodeType!==1)n=n.parentElement;if(n&&n.closest&&n.closest('.icerik'))r=s.getRangeAt(0)}
+  if(!r&&sonAralik)r=sonAralik;
+  if(!r)return alert('Önce işaretlemek istediğin yazıyı seç.');
+  let n=r.commonAncestorContainer;if(n.nodeType!==1)n=n.parentElement;
+  const ic=n.closest('.icerik');if(!ic)return;
+  // Fosforlu yere basıldıysa: fosforu sil
+  const liste=[];const m0=n.closest('mark');if(m0)liste.push(m0);
+  if(!r.collapsed||liste.length)ic.querySelectorAll('mark').forEach(m=>{if(!liste.includes(m)&&r.intersectsNode(m))liste.push(m)});
+  if(liste.length){
+    liste.forEach(m=>{const p=m.parentNode;while(m.firstChild)p.insertBefore(m.firstChild,m);p.removeChild(m);p.normalize()});
+    sonAralik=null;sakla(ic);return;
+  }
+  // Değilse: seçili yazıyı fosforla
+  if(r.collapsed)return alert('Fosforlamak için önce yazıyı seç. Fosforluyu silmek için üstüne dokunup bu düğmeye bas.');
+  const m=document.createElement('mark');
   try{r.surroundContents(m)}catch(e){alert('Bu seçim çok karışık, daha kısa bir yer seç.');return}
-  const ic=m.closest('.icerik');if(ic)sakla(ic);
+  sakla(ic);
 };
 let yb=18;
 $('buyut').onclick=()=>{yb=Math.min(34,yb+2);kok.setProperty('--yaziboyu',yb+'px')};
