@@ -107,6 +107,7 @@ body[data-kagit=kraft]{--sayfa:#f1e0bf}body[data-kagit=nane]{--sayfa:#e6f6ec}
 #oynatici{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:20;display:flex;gap:8px;align-items:center;background:#fffffff2;padding:6px 10px;border-radius:999px;box-shadow:0 4px 14px #0004;width:min(92vw,340px)}
 #oynatici input{flex:1;min-width:0}body.koyu #oynatici{background:#3a3342}
 @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body>*:not(#yazdirAlan){display:none!important}#yazdirAlan{display:block}.ypg{page-break-after:always;padding:20px;font-size:16px;line-height:1.6;white-space:pre-wrap;color:#333}.ypg img{max-width:100%}.ypg img.foto{max-width:60%}.ypk{height:95vh;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:bold;text-align:center;page-break-after:always;background-size:cover;background-position:center}}
+button:disabled{opacity:.4}
 .yanOk{position:fixed;top:50%;transform:translateY(-50%);z-index:30;width:40px;height:76px;padding:0;border-radius:999px;font-size:1.8rem;line-height:1;background:var(--kapak);color:var(--yazi);box-shadow:0 2px 8px #0003;opacity:.92}
 .yanSol{left:4px}.yanSag{right:4px}
 @media (min-width:761px){:root{--sw:min(var(--sayfaw),calc((100vw - 170px)/2))}}
@@ -178,7 +179,6 @@ input[type=text],input[type=date],select{font-size:16px;padding:7px 12px}
     </div>
     <div class="arac" id="araclar">
       <button id="mikBtn">🎤 Konuş</button>
-      <button id="gAlBtn" title="Geri al">↩️ Geri al</button><button id="ilAlBtn" title="İleri al">↪️ İleri al</button>
       <select id="dil"><option value="tr-TR">Türkçe</option><option value="en-US">English</option><option value="de-DE">Deutsch</option></select>
       <button id="fotoBtn">📷 Fotoğraf</button>
       <button id="cikBtn">🎭 Çıkartma</button>
@@ -240,7 +240,9 @@ input[type=text],input[type=date],select{font-size:16px;padding:7px 12px}
   </div>
 
   <div class="gezin">
+    <button id="gAlBtn" title="Geri al">↩️ Geri al</button>
     <span id="sayfaBilgi"></span>
+    <button id="ilAlBtn" title="İleri al">İleri al ↪️</button>
   </div>
 
   <div class="kutu">
