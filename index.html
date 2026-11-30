@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat&family=Patrick+Hand&family=Indie+Flower&family=Dancing+Script&display=swap">
 <title>Sesli Günlük</title>
 <style>
-:root{--arka:#ffe9f1;--kapak:#ffb3d1;--sayfa:#fffdf7;--vurgu:#fff3a3;--yazi:#5a4a63;--cizgi:#e8dff0;--aralik:32px;--yaziboyu:18px;--yt:'Indie Flower',cursive;--sayfaw:340px;--sayfah:480px;--mh:480px}
+:root{--arka:#ffe9f1;--kapak:#ffb3d1;--sayfa:#fffdf7;--vurgu:#fff3a3;--yazi:#5a4a63;--cizgi:#e8dff0;--aralik:22px;--yaziboyu:18px;--yt:'Indie Flower',cursive;--sayfaw:560px;--sayfah:640px;--mh:480px}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;min-height:100vh;background:var(--arka);font-family:'Comic Sans MS','Trebuchet MS',sans-serif;color:var(--yazi);display:flex;flex-direction:column;align-items:center;padding:10px;overflow-x:hidden}
@@ -37,7 +37,7 @@ input[type=text],input[type=date],select{font-family:inherit;border:1px solid va
 .gezin{display:flex;gap:8px;align-items:center;justify-content:center;width:100%}
 #sayfaBilgi{font-weight:bold;font-size:.95rem;text-align:center;min-width:0}
 .acikDefter{display:flex;perspective:1800px;position:relative}
-.yaprak{width:var(--sayfaw);height:var(--sayfah);position:relative}
+.yaprak{width:var(--sw,var(--sayfaw));height:var(--sayfah);position:relative}
 .sayfaYuzu{position:absolute;inset:0;background:var(--sayfa);padding:18px 16px;box-shadow:0 6px 16px #0002;overflow:hidden}
 .sol .sayfaYuzu{border-radius:16px 4px 4px 16px;border-right:2px solid #0001}
 .sag .sayfaYuzu{border-radius:4px 16px 16px 4px;border-left:2px solid #0001}
@@ -61,8 +61,8 @@ input[type=text],input[type=date],select{font-family:inherit;border:1px solid va
 #cikIzgara img{width:66px;height:66px;object-fit:contain;cursor:pointer;border-radius:6px}
 #cikNot{font-size:.8rem;background:#fff3a3;border-radius:10px;padding:6px 10px;margin-bottom:6px;text-align:center}
 .sayfaNo{position:absolute;bottom:6px;width:100%;left:0;text-align:center;font-size:.7rem;opacity:.6}
-.cevirAnim{position:absolute;top:0;width:var(--sayfaw);height:var(--sayfah);pointer-events:none;transform-style:preserve-3d;z-index:5}
-.cevirAnim.ileri{left:var(--sayfaw);transform-origin:left center;animation:ileriCevir .6s ease forwards}
+.cevirAnim{position:absolute;top:0;width:var(--sw,var(--sayfaw));height:var(--sayfah);pointer-events:none;transform-style:preserve-3d;z-index:5}
+.cevirAnim.ileri{left:var(--sw,var(--sayfaw));transform-origin:left center;animation:ileriCevir .6s ease forwards}
 .cevirAnim.geri{left:0;transform-origin:right center;animation:geriCevir .6s ease forwards}
 .cevirAnim .yuz{position:absolute;inset:0;background:var(--sayfa);box-shadow:0 4px 14px #0003;border-radius:4px 16px 16px 4px}
 @keyframes ileriCevir{to{transform:rotateY(-180deg)}}
@@ -107,9 +107,13 @@ body[data-kagit=kraft]{--sayfa:#f1e0bf}body[data-kagit=nane]{--sayfa:#e6f6ec}
 #oynatici{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:20;display:flex;gap:8px;align-items:center;background:#fffffff2;padding:6px 10px;border-radius:999px;box-shadow:0 4px 14px #0004;width:min(92vw,340px)}
 #oynatici input{flex:1;min-width:0}body.koyu #oynatici{background:#3a3342}
 @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body>*:not(#yazdirAlan){display:none!important}#yazdirAlan{display:block}.ypg{page-break-after:always;padding:20px;font-size:16px;line-height:1.6;white-space:pre-wrap;color:#333}.ypg img{max-width:100%}.ypg img.foto{max-width:60%}.ypk{height:95vh;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:bold;text-align:center;page-break-after:always;background-size:cover;background-position:center}}
+.yanOk{position:fixed;top:50%;transform:translateY(-50%);z-index:30;width:40px;height:76px;padding:0;border-radius:999px;font-size:1.8rem;line-height:1;background:var(--kapak);color:var(--yazi);box-shadow:0 2px 8px #0003;opacity:.92}
+.yanSol{left:4px}.yanSag{right:4px}
+@media (min-width:761px){:root{--sw:min(var(--sayfaw),calc((100vw - 170px)/2))}}
 /* ===== TELEFON ===== */
 @media (max-width:760px){
-:root{--mh:calc(100vh - 270px);--mh:calc(100dvh - 270px)}
+.yanOk{width:30px;height:60px;font-size:1.4rem;opacity:.78}
+:root{--mh:calc(100vh - 250px);--mh:calc(100dvh - 250px)}
 body{padding:6px 6px calc(6px + env(safe-area-inset-bottom));min-height:100dvh}
 h1{font-size:1.1rem;margin:2px 0}
 input[type=text],input[type=date],select{font-size:16px;padding:7px 12px}
@@ -166,10 +170,11 @@ input[type=text],input[type=date],select{font-size:16px;padding:7px 12px}
 </div>
 
 <div id="defter">
+  <button id="geriBtn" class="yanOk yanSol" aria-label="Önceki sayfa">‹</button><button id="ileriBtn" class="yanOk yanSag" aria-label="Sonraki sayfa">›</button>
   <div id="altCubuk">
     <div id="sesDurum"></div>
     <div class="stickerler" id="stickerler">
-      <span>🌟</span><span>🎉</span><span>📚</span><span>☕</span><span>💻</span><span>🐍</span><span>❤️</span><span>✅</span><span>🌈</span><span>🍀</span><span>😴</span><span>🏃</span><span id="artiBtn" title="Daha fazla">➕</span>
+      <span>🌟</span><span>🎉</span><span>❤️</span><span>🔥</span><span>✨</span><span>🌙</span><span>☀️</span><span>🌧️</span><span>🌸</span><span>🐱</span><span>🐶</span><span>🍕</span><span>🎵</span><span>📚</span><span>☕</span><span>💪</span><span>🙏</span><span>✅</span><span id="artiBtn" title="Daha fazla">➕</span>
     </div>
     <div class="arac" id="araclar">
       <button id="mikBtn">🎤 Konuş</button>
@@ -202,9 +207,21 @@ input[type=text],input[type=date],select{font-size:16px;padding:7px 12px}
   <div id="ekPanel" class="gizli">
     <button class="kapat" data-kapat="ekPanel">✖</button>
     <b>Ruh halleri</b>
-    <span>😊</span><span>🥰</span><span>🤩</span><span>😎</span><span>😌</span><span>🥹</span><span>😢</span><span>😭</span><span>😴</span><span>😡</span><span>😰</span><span>🤒</span>
+    <span>😊</span><span>🥰</span><span>🤩</span><span>😎</span><span>😌</span><span>🥹</span><span>😢</span><span>😭</span><span>😴</span><span>😡</span><span>😰</span><span>🤒</span><span>😍</span><span>🥳</span><span>🤔</span><span>😤</span><span>🥱</span><span>🤗</span><span>😬</span><span>🙄</span>
     <b>Gün içinde yaptıklarım</b>
-    <span>📖</span><span>✏️</span><span>🎓</span><span>☕</span><span>🍽️</span><span>🏃</span><span>🧘</span><span>🚶</span><span>🎵</span><span>🎬</span><span>🎮</span><span>🛒</span><span>💼</span><span>🚌</span><span>🧹</span><span>🛌</span><span>🎂</span>
+    <span>📖</span><span>✏️</span><span>🎓</span><span>☕</span><span>🍽️</span><span>🏃</span><span>🧘</span><span>🚶</span><span>🎵</span><span>🎬</span><span>🎮</span><span>🛒</span><span>💼</span><span>🚌</span><span>🧹</span><span>🛌</span><span>🎂</span><span>📝</span><span>💻</span><span>📞</span><span>🚗</span><span>🍳</span><span>🧺</span><span>💇</span>
+    <b>Hayvanlar</b>
+    <span>🐱</span><span>🐶</span><span>🐰</span><span>🦊</span><span>🐻</span><span>🐼</span><span>🐨</span><span>🐸</span><span>🦋</span><span>🐝</span><span>🐢</span><span>🐬</span><span>🦄</span><span>🐧</span><span>🐥</span><span>🐞</span>
+    <b>Yiyecek ve içecek</b>
+    <span>🍕</span><span>🍔</span><span>🍟</span><span>🍩</span><span>🍰</span><span>🍫</span><span>🍎</span><span>🍓</span><span>🍉</span><span>🥗</span><span>🍜</span><span>🧋</span><span>🍦</span><span>🥐</span><span>🍪</span><span>🍵</span>
+    <b>Doğa ve hava</b>
+    <span>☀️</span><span>🌙</span><span>⭐</span><span>🌧️</span><span>⛈️</span><span>❄️</span><span>🌈</span><span>🌸</span><span>🌻</span><span>🍃</span><span>🌊</span><span>🔥</span><span>🌷</span><span>🍂</span><span>☁️</span><span>🌵</span>
+    <b>Kutlama ve semboller</b>
+    <span>🎉</span><span>🎁</span><span>🎈</span><span>🏆</span><span>💡</span><span>💪</span><span>🙏</span><span>👏</span><span>❤️</span><span>💔</span><span>✨</span><span>💯</span><span>🎀</span><span>🔔</span><span>📌</span><span>✅</span>
+    <b>Yerler ve gezi</b>
+    <span>🏠</span><span>🏫</span><span>🌆</span><span>🏖️</span><span>⛰️</span><span>✈️</span><span>🚆</span><span>🚲</span><span>🎡</span><span>📷</span><span>🗺️</span><span>⛺</span><span>🏕️</span><span>🌍</span><span>🚢</span><span>🏰</span>
+    <b>Spor ve hobi</b>
+    <span>⚽</span><span>🏀</span><span>🎾</span><span>🏊</span><span>🎨</span><span>🎸</span><span>🎹</span><span>📸</span><span>🧩</span><span>🎯</span><span>🧶</span><span>🪴</span><span>🎤</span><span>♟️</span><span>🧵</span><span>🏐</span>
   </div>
 
   <div id="cikPanel" class="gizli">
@@ -222,9 +239,7 @@ input[type=text],input[type=date],select{font-size:16px;padding:7px 12px}
   </div>
 
   <div class="gezin">
-    <button id="geriBtn">⬅️ Önceki</button>
     <span id="sayfaBilgi"></span>
-    <button id="ileriBtn">Sonraki ➡️</button>
   </div>
 
   <div class="kutu">
@@ -249,9 +264,9 @@ input[type=text],input[type=date],select{font-size:16px;padding:7px 12px}
         <label>Çizgi <input type="color" id="cCizgi" value="#e8dff0"></label>
         <label>Fosforlu <input type="color" id="cVurgu" value="#fff3a3"></label>
         <label>Yazı <input type="color" id="cYazi" value="#5a4a63"></label>
-        <label>Çizgi aralığı <input type="range" id="rAralik" min="22" max="50" value="32"></label>
-        <label class="sadeceMasa">Sayfa boyu <input type="range" id="rBoy" min="360" max="640" value="480"></label>
-        <label class="sadeceMasa">Sayfa eni <input type="range" id="rEn" min="260" max="440" value="340"></label>
+        <label>Çizgi aralığı <input type="range" id="rAralik" min="22" max="50" value="22"></label>
+        <label class="sadeceMasa">Sayfa boyu <input type="range" id="rBoy" min="360" max="640" value="640"></label>
+        <label class="sadeceMasa">Sayfa eni <input type="range" id="rEn" min="260" max="560" value="560"></label>
       </div>
     </div>
   </div>
@@ -716,7 +731,7 @@ addEventListener('resize',()=>{
 // Masaüstünde menüler açık başlasın, telefonda kapalı
 
 // ===== EK ÖZELLİKLER =====
-const RENK={'😊':'#ffe27a','🥰':'#ffb3d1','🤩':'#ffcf8a','😎':'#a8e6cf','😌':'#c3e8ff','🥹':'#e0c8ff','😢':'#9ec9ff','😭':'#7fb0f5','😴':'#d0c8e8','😡':'#ff9a9a','😰':'#f3c9a0','🤒':'#b9e0a5'};
+const RENK={'😍':'#ffb3c6','🥳':'#ffd27a','🤔':'#d9d2c0','😤':'#ff9f8a','🥱':'#d0c8e8','🤗':'#ffc9a8','😬':'#e3d5a0','🙄':'#cfd8dc','😊':'#ffe27a','🥰':'#ffb3d1','🤩':'#ffcf8a','😎':'#a8e6cf','😌':'#c3e8ff','🥹':'#e0c8ff','😢':'#9ec9ff','😭':'#7fb0f5','😴':'#d0c8e8','😡':'#ff9a9a','😰':'#f3c9a0','🤒':'#b9e0a5'};
 const SABLON=['Bugün minnettar olduğum 3 şey:\n1. \n2. \n3. ','Bugünün en iyi anı:\n','Bugün öğrendiğim şey:\n','Yarın için hedeflerim:\n','Bugün nasıl hissettim ve neden:\n'];
 let sonMetin=null;
 const yazili=k=>{const h=veri.sayfalar[k]||'';return /<img|class="cb|class="ses/.test(h)||h.replace(/<[^>]*>|&nbsp;/g,'').trim().length>0};
@@ -991,6 +1006,7 @@ addEventListener('DOMContentLoaded',()=>{
     oturumAc(u);
   });
 });
+if(!veri.ayar.v2){veri.ayar.v2=1;veri.ayar.rAralik='22';veri.ayar.rBoy='640';veri.ayar.rEn='560';yaz()}
 ekUygula();kilitle();uyariGoster();
 
 ayarlariUygula();
