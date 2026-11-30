@@ -925,7 +925,7 @@ async function girisYap(kayit){
 $('gGiris').onclick=()=>girisYap(false);$('gKayit').onclick=()=>girisYap(true);
 $('gYerel').onclick=()=>{localStorage.sgYerel='1';$('giris').classList.add('gizli')};
 $('hesapBtn').onclick=async()=>{
-  if(!FBO)return alert('Hesap özelliği kapalı. firebase-ayar.js dosyasına Firebase ayarlarını yapıştırman gerekiyor.');
+  if(!FBO)return alert(!window.FB_AYAR?'firebase-ayar.js bulunamadı ya da boş. GitHub\'a yüklendiğinden emin ol.':!window.firebase?'Firebase kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.':'Firebase başlatılamadı.');
   if(!BU){$('giris').classList.remove('gizli');return}
   if(!confirm('Çıkış yapılsın mı? Bu cihazdaki günlük silinir, tekrar giriş yapınca buluttan gelir.'))return;
   await bulutItele();
@@ -935,8 +935,10 @@ $('hesapBtn').onclick=async()=>{
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&BU&&AK)bulutCek()});
 addEventListener('DOMContentLoaded',()=>{
-  if(!(window.FB_AYAR&&window.firebase))return;
-  firebase.initializeApp(FB_AYAR);FBO={a:firebase.auth(),d:firebase.firestore()};
+  if(!window.FB_AYAR){durumB('ℹ️ Hesap kapalı: firebase-ayar.js bulunamadı ya da boş');return}
+  if(!window.firebase){durumB('⚠️ Firebase kütüphanesi yüklenemedi (internet?)');return}
+  try{firebase.initializeApp(FB_AYAR);FBO={a:firebase.auth(),d:firebase.firestore()}}catch(e){durumB('⚠️ Firebase başlatılamadı: '+e.message);return}
+  durumB('');
   FBO.a.onAuthStateChanged(u=>{
     if(girisYapiyor)return;
     if(!u){BU=null;AK=null;if(!localStorage.sgYerel)$('giris').classList.remove('gizli');return}
