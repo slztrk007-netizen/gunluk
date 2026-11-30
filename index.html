@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffb3d1">
+<meta name="theme-color" content="#ffb3d1"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="Günlük">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat&family=Patrick+Hand&family=Indie+Flower&family=Dancing+Script&display=swap">
@@ -81,6 +81,26 @@ div.kutu>.kutuBaslik{font-weight:bold;font-size:.95rem;padding:6px 0 8px}
 #sesDurum{font-size:.85rem;min-height:1.2em;text-align:center}
 .kucukNot{font-size:.75rem;opacity:.75;text-align:center;max-width:92vw}
 
+body.koyu{--arka:#1d1a22;--sayfa:#2a2531;--yazi:#efe8f5;--cizgi:#3d3548;--vurgu:#6b5d1f}
+body.koyu .panel,body.koyu .kapakAraclar,body.koyu .arac,body.koyu div.kutu,body.koyu #cikPanel,body.koyu #ekPanel,body.koyu #kapakSec{background:#3a3342dd}
+body.koyu input,body.koyu select,body.koyu button{background:#4a4057;color:#efe8f5;border-color:#4a4057}
+body.koyu .ruhPop{background:#3a3342}
+body[data-kagit=kare] .icerik{background-image:linear-gradient(var(--cizgi) 1px,transparent 1px),linear-gradient(90deg,var(--cizgi) 1px,transparent 1px);background-size:var(--aralik) var(--aralik)}
+body[data-kagit=nokta] .icerik{background-image:radial-gradient(var(--cizgi) 1.5px,transparent 1.6px);background-size:var(--aralik) var(--aralik)}
+body[data-kagit=duz] .icerik{background-image:none}
+body[data-kagit=kraft]{--sayfa:#f1e0bf}body[data-kagit=nane]{--sayfa:#e6f6ec}
+.ruhBtn{float:right;cursor:pointer;font-size:1.2rem;padding:0 4px;touch-action:manipulation}
+.ruhPop{position:absolute;top:40px;right:8px;z-index:8;background:#fffffff2;border-radius:12px;padding:6px;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;box-shadow:0 4px 14px #0004;font-size:1.4rem;text-align:center}
+.ruhPop span{cursor:pointer}
+.cb{cursor:pointer;user-select:none;font-size:1.1em}.cb.on{color:#2e9e5b}
+.ses{cursor:pointer;background:#ffffff99;border-radius:10px;padding:0 6px;user-select:none}
+#kilit{position:fixed;inset:0;z-index:99;background:var(--arka);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+#kilit input{font-size:28px;text-align:center;width:150px;letter-spacing:8px}
+#uyari{background:#fff3a3;color:#5a4a63;border-radius:12px;padding:6px 10px;font-size:.85rem;text-align:center;margin:4px 0}
+.tkv{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.tkv button{padding:6px 0;box-shadow:none;border-radius:8px;background:#fff8;min-height:44px}
+#yazdirAlan{display:none}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body>*:not(#yazdirAlan){display:none!important}#yazdirAlan{display:block}.ypg{page-break-after:always;padding:20px;font-size:16px;line-height:1.6;white-space:pre-wrap;color:#333}.ypg img{max-width:100%}.ypg img.foto{position:static!important;width:50%!important}.ypk{height:95vh;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:bold;text-align:center;page-break-after:always;background-size:cover;background-position:center}}
 /* ===== TELEFON ===== */
 @media (max-width:760px){
 :root{--mh:calc(100vh - 270px);--mh:calc(100dvh - 270px)}
@@ -113,7 +133,9 @@ input[type=text],input[type=date],select{font-size:16px;padding:7px 12px}
 </style>
 </head>
 <body>
+<div id="kilit" class="gizli"><div style="font-size:3rem">🔒</div><div>Günlük kilitli</div><input id="pinGir" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"><div id="pinHata"></div></div>
 <h1>🌈 Sesli Günlüğüm</h1>
+<div id="uyari" class="gizli"></div><button id="kurBtn" class="gizli">📲 Ana ekrana ekle</button>
 
 <div id="kapakEkrani">
   <div id="kapak">
@@ -158,6 +180,11 @@ input[type=text],input[type=date],select{font-size:16px;padding:7px 12px}
       <button id="kucult">A−</button>
       <button id="buyut">A+</button>
       <button id="fBuyut">🔎+</button><button id="fKucult">🔎−</button><button id="fSil">❌ Foto</button>
+      <button id="kutuBtn">☑ Kutu</button>
+      <select id="sablon"><option value="">📝 Şablon</option><option value="0">3 minnettarlık</option><option value="1">En iyi an</option><option value="2">Bugün öğrendim</option><option value="3">Yarın hedefim</option><option value="4">Nasıl hissettim</option></select>
+      <button id="sesKayitBtn">🔴 Ses kaydı</button>
+      <select id="kagit"><option value="cizgili">Çizgili</option><option value="kare">Kareli</option><option value="nokta">Noktalı</option><option value="duz">Düz</option><option value="kraft">Kraft</option><option value="nane">Nane</option></select>
+      <button id="koyuBtn">🌙 Koyu</button><button id="takvimBtn">🗓️ Takvim</button><button id="pdfBtn">📄 PDF</button><button id="paylasBtn">📤 Paylaş</button><button id="pinBtn">🔒 PIN</button>
       <button id="kapagaDon">📕 Kapak</button>
       <button id="yedekBtn">💾 Yedekle</button>
       <button id="yukleBtn">📂 Yedek yükle</button>
@@ -202,7 +229,7 @@ input[type=text],input[type=date],select{font-size:16px;padding:7px 12px}
         <input type="date" id="tarihSec">
         <button id="bugunBtn">📅 Bugün</button>
       </div>
-      <div id="sonuc" class="arac gizli"></div>
+      <div id="sonuc" class="arac gizli"></div><div id="etiketler" class="arac gizli"></div>
     </div>
   </div>
 
@@ -222,7 +249,9 @@ input[type=text],input[type=date],select{font-size:16px;padding:7px 12px}
     </div>
   </div>
 
-  <div class="kucukNot">Komutlar: "nokta", "virgül", "soru işareti", "ünlem", "yeni satır", "yeni paragraf". Sayfayı sağdan sola kaydırarak çevirebilirsin. Fotoğraf ve çıkartmaları parmakla sürükleyebilirsin. <span id="depo"></span></div>
+  <div class="kutu gizli" id="takvimKutu"><div class="kutuBaslik">🗓️ Takvim <button class="kapat" data-kapat="takvimKutu">✖</button></div><div class="kutuIc"><div class="arac"><button id="tkOnce">◀</button><b id="tkAy"></b><button id="tkSonra">▶</button></div><div id="tkOzet" class="kucukNot"></div><div class="tkv" id="tkGrid" style="width:100%"></div></div></div>
+  <div class="kutu gizli" id="pdfKutu"><div class="kutuBaslik">📄 PDF olarak dışa aktar <button class="kapat" data-kapat="pdfKutu">✖</button></div><div class="kutuIc"><div class="arac"><input type="date" id="pdfBas"> – <input type="date" id="pdfBit"><button id="pdfYap">📄 Oluştur</button></div><div class="kucukNot">Açılan yazdırma ekranında "PDF olarak kaydet" seç (iPhone: Paylaş ▸ Dosyalara kaydet).</div></div></div>
+  <div class="kucukNot">Komutlar: "fosforla" (son cümleyi işaretler), "yeni sayfa", "önceki sayfa", "kutu ekle", "nokta", "virgül", "soru işareti", "ünlem", "yeni satır", "yeni paragraf". Sayfayı sağdan sola kaydırarak çevirebilirsin. Fotoğraf ve çıkartmaları parmakla sürükleyebilirsin. <span id="depo"></span></div>
 </div>
 
 <script>
@@ -243,7 +272,7 @@ let veri=null,zm,aktif=null,dinliyor=false,tanima=null,hedefIc=null,sonAralik=nu
 let kSil=false,sCiz=false,sSil=false,secFoto=null,cizimAcik=false,bosSay=0;
 try{veri=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
 veri=veri||{sayfalar:{},ayar:{},kapak:{yazi:'Günlüğüm',resim:'',cizim:''}};
-veri.cizimler=veri.cizimler||{};veri.ayar=veri.ayar||{};veri.kapak=veri.kapak||{yazi:'Günlüğüm',resim:'',cizim:''};
+veri.cizimler=veri.cizimler||{};veri.ruh=veri.ruh||{};veri.ayar=veri.ayar||{};veri.kapak=veri.kapak||{yazi:'Günlüğüm',resim:'',cizim:''};
 veri.kapak.x=veri.kapak.x||50;veri.kapak.y=veri.kapak.y||50;veri.kapak.boy=veri.kapak.boy||32;
 
 // Kayıt
@@ -360,7 +389,7 @@ $('cizTemizle').onclick=()=>{cx.clearRect(0,0,tuval.width,tuval.height);veri.kap
 // Sayfalar
 function yaprakCiz(el,d){
   const k=anahtar(d);
-  el.innerHTML='<div class="sayfaYuzu"><div class="tarihBaslik">📅 '+baslik(d)+'</div><div class="icerik" contenteditable="true" data-k="'+k+'"></div><div class="sayfaNo">'+k+'</div><canvas class="sCizim" data-k="'+k+'"></canvas></div>';
+  el.innerHTML='<div class="sayfaYuzu"><div class="tarihBaslik">📅 '+baslik(d)+'<span class="ruhBtn" data-k="'+k+'">'+(veri.ruh[k]||'🙂')+'</span></div><div class="icerik" contenteditable="true" data-k="'+k+'"></div><div class="sayfaNo">'+k+'</div><canvas class="sCizim" data-k="'+k+'"></canvas></div>';
   const ic=el.querySelector('.icerik');
   ic.innerHTML=veri.sayfalar[k]||'';
   ic.addEventListener('input',()=>sakla(ic));
@@ -598,10 +627,10 @@ function sesBaslat(){
       if(e.results[i].isFinal)son+=t;else gecici+=t;
     }
     if(son.trim()&&hedefIc&&hedefIc.isConnected){
-      let metin=komut(son.trim());
+      let metin=komut(son.trim());if(sesKomut(metin)){durum('✔ Komut: '+metin);return}
       const onc=hedefIc.innerText.trim();
       if(!onc||/[.!?]$/.test(onc))metin=metin.charAt(0).toLocaleUpperCase($('dil').value)+metin.slice(1);
-      ekle(document.createTextNode(metin+' '),hedefIc);
+      sonMetin=document.createTextNode(metin+' ');ekle(sonMetin,hedefIc);
       hedefIc.scrollTop=hedefIc.scrollHeight;
     }
     durum(gecici?('Dinliyorum: '+gecici):'Dinliyorum...');
@@ -635,10 +664,174 @@ addEventListener('resize',()=>{
 
 // Masaüstünde menüler açık başlasın, telefonda kapalı
 
+// ===== EK ÖZELLİKLER =====
+const RENK={'😊':'#ffe27a','🥰':'#ffb3d1','🤩':'#ffcf8a','😎':'#a8e6cf','😌':'#c3e8ff','🥹':'#e0c8ff','😢':'#9ec9ff','😭':'#7fb0f5','😴':'#d0c8e8','😡':'#ff9a9a','😰':'#f3c9a0','🤒':'#b9e0a5'};
+const SABLON=['Bugün minnettar olduğum 3 şey:\n1. \n2. \n3. ','Bugünün en iyi anı:\n','Bugün öğrendiğim şey:\n','Yarın için hedeflerim:\n','Bugün nasıl hissettim ve neden:\n'];
+let sonMetin=null;
+const yazili=k=>{const h=veri.sayfalar[k]||'';return /<img|class="cb|class="ses/.test(h)||h.replace(/<[^>]*>|&nbsp;/g,'').trim().length>0};
+const esc=t=>{const d=document.createElement('div');d.textContent=t;return d.innerHTML};
+const yenile=()=>{if(!$('takvimKutu').classList.contains('gizli'))takvimCiz()};
+// Yedek hatırlatma + paylaş
+function uyariGoster(){
+  const u=$('uyari'),s=veri.sonYedek;
+  if(!Object.keys(veri.sayfalar).length){u.classList.add('gizli');return}
+  const g=s?Math.floor((Date.now()-s)/864e5):null;
+  if(s&&g<7){u.classList.add('gizli');return}
+  u.innerHTML=(s?'Son yedeğin '+g+' gün önce. ':'Henüz hiç yedek almadın. ')+'<button id="uyYedek">📤 Şimdi yedekle</button>';
+  u.classList.remove('gizli');$('uyYedek').onclick=paylas;
+}
+const _y=$('yedekBtn').onclick;
+$('yedekBtn').onclick=()=>{_y();veri.sonYedek=Date.now();yaz();uyariGoster()};
+async function paylas(){
+  const f=new File([JSON.stringify(veri)],'gunluk-yedek-'+anahtar(new Date())+'.json',{type:'application/json'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Günlük yedeği'});
+    else{$('yedekBtn').click();return}
+  }catch(e){if(e.name!=='AbortError')$('yedekBtn').click();return}
+  veri.sonYedek=Date.now();yaz();uyariGoster();
+}
+$('paylasBtn').onclick=paylas;
+// PIN kilidi
+async function hs(t){try{return[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sg'+t)))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return'p'+t}}
+function kilitle(){if(!veri.ayar.pin)return;$('kilit').classList.remove('gizli');$('pinGir').value='';$('pinHata').textContent=''}
+$('pinGir').addEventListener('input',async e=>{
+  if(e.target.value.length<4)return;
+  if(await hs(e.target.value)===veri.ayar.pin)$('kilit').classList.add('gizli');
+  else{$('pinHata').textContent='❌ Yanlış PIN';e.target.value=''}
+});
+$('pinBtn').onclick=async()=>{
+  if(veri.ayar.pin){
+    const p=prompt('PIN\'i kaldırmak için mevcut PIN\'i gir:');if(p===null)return;
+    if(await hs(p)===veri.ayar.pin){delete veri.ayar.pin;yaz();ekUygula()}else alert('Yanlış PIN.');
+  }else{
+    const p=prompt('4 haneli yeni PIN (basit bir kilittir, gerçek şifreleme değil. Unutma!):');if(p===null)return;
+    if(!/^\d{4}$/.test(p))return alert('PIN tam 4 rakam olmalı.');
+    veri.ayar.pin=await hs(p);yaz();ekUygula();
+  }
+};
+let gizT=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)gizT=Date.now();else if(gizT&&Date.now()-gizT>60000)kilitle()});
+// Koyu tema, kağıt
+function ekUygula(){
+  const a=veri.ayar;document.body.classList.toggle('koyu',!!a.koyu);document.body.dataset.kagit=a.kagit||'cizgili';
+  $('kagit').value=a.kagit||'cizgili';$('koyuBtn').textContent=a.koyu?'☀️ Açık':'🌙 Koyu';$('pinBtn').textContent=a.pin?'🔓 PIN kaldır':'🔒 PIN';
+}
+$('koyuBtn').onclick=()=>{veri.ayar.koyu=!veri.ayar.koyu;ekUygula();kaydet()};
+$('kagit').onchange=e=>{veri.ayar.kagit=e.target.value;ekUygula();kaydet()};
+// Ruh hali, kutu, şablon
+function ruhSec(b){
+  document.querySelectorAll('.ruhPop').forEach(x=>x.remove());
+  const k=b.dataset.k,p=document.createElement('div');p.className='ruhPop';
+  Object.keys(RENK).concat('✖').forEach(e=>{const s=document.createElement('span');s.textContent=e;s.onclick=ev=>{ev.stopPropagation();if(e==='✖'){delete veri.ruh[k];b.textContent='🙂'}else{veri.ruh[k]=e;b.textContent=e}p.remove();kaydet();yenile()};p.appendChild(s)});
+  b.closest('.sayfaYuzu').appendChild(p);
+}
+function kutuEkle(ic){const s=document.createElement('span');s.className='cb';s.contentEditable='false';s.textContent='☐';ekle(s,ic);ekle(document.createTextNode(' '),ic)}
+ad.addEventListener('click',e=>{
+  const t=e.target;
+  if(!t.closest('.ruhPop')&&!t.classList.contains('ruhBtn'))document.querySelectorAll('.ruhPop').forEach(x=>x.remove());
+  if(t.classList.contains('cb')){const on=t.textContent==='☐';t.textContent=on?'☑':'☐';t.classList.toggle('on',on);sakla(t.closest('.icerik'))}
+  else if(t.classList.contains('ses'))sesCal(t.dataset.id);
+  else if(t.classList.contains('ruhBtn'))ruhSec(t);
+});
+secimKorur($('kutuBtn'));secimKorur($('sesKayitBtn'));
+$('kutuBtn').onclick=()=>{if(!aktif)return alert('Önce günlüğü açıp bir sayfa seç.');kutuEkle()};
+$('sablon').onchange=e=>{if(e.target.value!==''&&aktif){ekle(document.createTextNode(SABLON[+e.target.value]))}else if(e.target.value!=='')alert('Önce günlüğü açıp bir sayfa seç.');e.target.value=''};
+// Sesli komutlar
+function sesKomut(m){
+  const t=m.toLocaleLowerCase('tr').replace(/[.,!?]/g,'').trim();
+  if(t==='fosforla'||t==='işaretle'){
+    if(sonMetin&&sonMetin.isConnected){const mk=document.createElement('mark');sonMetin.parentNode.insertBefore(mk,sonMetin);mk.appendChild(sonMetin);sakla(hedefIc);sonMetin=null}
+    return true;
+  }
+  const y=/^(yeni sayfa|sonraki sayfa)$/.test(t)?'ileri':/^önceki sayfa$/.test(t)?'geri':null;
+  if(y){cevir(y);setTimeout(sesBaslat,mq.matches?400:900);return true}
+  if(/^(kutu ekle|yapılacak ekle|madde ekle)$/.test(t)){kutuEkle(hedefIc);return true}
+  return false;
+}
+// Sesli not kaydı (IndexedDB)
+let kyt=null,kparca=[];
+const idb=()=>new Promise((r,j)=>{const q=indexedDB.open('sg-ses',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=j});
+async function idbPut(k,v){const d=await idb();return new Promise((r,j)=>{const t=d.transaction('k','readwrite');t.objectStore('k').put(v,k);t.oncomplete=r;t.onerror=j})}
+async function idbGet(k){const d=await idb();return new Promise((r,j)=>{const q=d.transaction('k').objectStore('k').get(k);q.onsuccess=()=>r(q.result);q.onerror=j})}
+$('sesKayitBtn').onclick=async()=>{
+  if(kyt){kyt.stop();return}
+  if(!aktif)return alert('Önce günlüğü açıp bir sayfa seç.');
+  if(!navigator.mediaDevices||!window.MediaRecorder)return alert('Bu tarayıcı ses kaydını desteklemiyor.');
+  if(dinliyor)sesDurdur();
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:true}),h=aktif;kparca=[];kyt=new MediaRecorder(st);
+    kyt.ondataavailable=e=>kparca.push(e.data);
+    kyt.onstop=async()=>{
+      st.getTracks().forEach(t=>t.stop());
+      const bl=new Blob(kparca,{type:kyt.mimeType||'audio/mp4'}),id='s'+Date.now();kyt=null;
+      $('sesKayitBtn').textContent='🔴 Ses kaydı';$('sesKayitBtn').classList.remove('dinliyor');
+      await idbPut(id,bl);const sp=document.createElement('span');sp.className='ses';sp.contentEditable='false';sp.dataset.id=id;sp.textContent='🔊 Ses kaydı';
+      ekle(sp,h);ekle(document.createTextNode(' '),h);
+    };
+    kyt.start();$('sesKayitBtn').textContent='⏹️ Kaydı bitir';$('sesKayitBtn').classList.add('dinliyor');
+  }catch(e){kyt=null;alert('Mikrofon izni verilmedi.')}
+};
+async function sesCal(id){
+  const bl=await idbGet(id);if(!bl)return alert('Bu ses kaydı bu cihazda yok (yedek dosyasına ses kayıtları dahil değil).');
+  const u=URL.createObjectURL(bl),a=new Audio(u);a.onended=()=>URL.revokeObjectURL(u);a.play();
+}
+// Takvim + seri
+let tk=new Date(bugun.getFullYear(),bugun.getMonth(),1);
+function takvimCiz(){
+  const g=$('tkGrid');g.innerHTML='';$('tkAy').textContent=AYLAR[tk.getMonth()]+' '+tk.getFullYear();
+  ['Pt','Sa','Ça','Pe','Cu','Ct','Pz'].forEach(x=>{const b=document.createElement('b');b.textContent=x;g.appendChild(b)});
+  for(let i=0;i<(tk.getDay()+6)%7;i++)g.appendChild(document.createElement('i'));
+  const n=new Date(tk.getFullYear(),tk.getMonth()+1,0).getDate(),say={};let yz=0;
+  for(let d=1;d<=n;d++){
+    const k=anahtar(new Date(tk.getFullYear(),tk.getMonth(),d)),r=veri.ruh[k],b=document.createElement('button');
+    b.innerHTML=d+'<br>'+(r||(yazili(k)?'•':'&nbsp;'));
+    if(r){b.style.background=RENK[r];b.style.color='#5a4a63';say[r]=(say[r]||0)+1}
+    if(yazili(k)){yz++;b.style.outline='2px solid #ff8fbc'}
+    b.onclick=()=>{git(k);scrollTo(0,0)};g.appendChild(b);
+  }
+  let sr=0,dd=new Date(bugun);if(!yazili(anahtar(dd)))dd.setDate(dd.getDate()-1);
+  while(yazili(anahtar(dd))){sr++;dd.setDate(dd.getDate()-1)}
+  $('tkOzet').textContent='🔥 Yazı serisi: '+sr+' gün · Bu ay '+yz+' gün yazdın'+(Object.keys(say).length?' · '+Object.entries(say).sort((a,b)=>b[1]-a[1]).map(([e,c])=>e+'×'+c).join(' '):'');
+}
+$('takvimBtn').onclick=()=>{const k=$('takvimKutu');k.classList.toggle('gizli');if(!k.classList.contains('gizli')){takvimCiz();k.scrollIntoView({behavior:'smooth'})}};
+$('tkOnce').onclick=()=>{tk.setMonth(tk.getMonth()-1);takvimCiz()};
+$('tkSonra').onclick=()=>{tk.setMonth(tk.getMonth()+1);takvimCiz()};
+// Etiketler
+function etiketCiz(){
+  const c={};Object.values(veri.sayfalar).forEach(h=>(h.replace(/<[^>]*>/g,' ').match(/#\p{L}[\p{L}\d_]*/gu)||[]).forEach(t=>{t=t.toLocaleLowerCase('tr');c[t]=(c[t]||0)+1}));
+  const e=$('etiketler'),ks=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,20);e.innerHTML='';e.classList.toggle('gizli',!ks.length);
+  ks.forEach(t=>{const b=document.createElement('button');b.textContent=t+' ('+c[t]+')';b.onclick=()=>{$('ara').value=t;ara()};e.appendChild(b)});
+}
+$('ara').addEventListener('focus',etiketCiz);$('ac').addEventListener('click',etiketCiz);
+// PDF
+$('pdfBtn').onclick=()=>{const k=$('pdfKutu');k.classList.toggle('gizli');const ks=Object.keys(veri.sayfalar).sort();if(!$('pdfBas').value)$('pdfBas').value=ks[0]||anahtar(bugun);if(!$('pdfBit').value)$('pdfBit').value=anahtar(bugun);k.scrollIntoView({behavior:'smooth'})};
+$('pdfYap').onclick=()=>{
+  const b=$('pdfBas').value,e=$('pdfBit').value,ks=Object.keys(veri.sayfalar).filter(k=>k>=b&&k<=e&&yazili(k)).sort();
+  if(!ks.length)return alert('Bu tarih aralığında yazı yok.');
+  const A=$('yazdirAlan'),st=getComputedStyle($('kapak')),kv=document.createElement('div');
+  kv.className='ypk';kv.style.backgroundColor=st.backgroundColor;kv.style.backgroundImage=st.backgroundImage;kv.style.color=getComputedStyle($('kapakYazi')).color;kv.textContent=veri.kapak.yazi||'Günlüğüm';
+  A.innerHTML='';A.appendChild(kv);
+  ks.forEach(k=>{const[y,m,g]=k.split('-');A.insertAdjacentHTML('beforeend','<div class="ypg"><h2>'+(veri.ruh[k]||'')+' '+esc(baslik(new Date(+y,m-1,+g)))+' '+y+'</h2>'+veri.sayfalar[k]+'</div>')});
+  setTimeout(()=>print(),300);
+};
+addEventListener('afterprint',()=>{$('yazdirAlan').innerHTML=''});
+// Ana ekrana ekle (PWA)
+let dip=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e});
+if(!(matchMedia('(display-mode: standalone)').matches||navigator.standalone))$('kurBtn').classList.remove('gizli');
+$('kurBtn').onclick=async()=>{
+  if(dip){dip.prompt();dip=null}
+  else alert('iPhone: Safari\'de alttaki Paylaş düğmesine bas, "Ana Ekrana Ekle"yi seç.\nAndroid: Chrome menüsünden (⋮) "Uygulamayı yükle" / "Ana ekrana ekle".');
+};
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+ekUygula();kilitle();uyariGoster();
+
 ayarlariUygula();
 $('kapakYazi').innerText=veri.kapak.yazi||'Günlüğüm';
 kapakResimUygula();yaziUygula();
 setTimeout(tuvalBoyut,50);
 </script>
+<div id="yazdirAlan"></div>
 </body>
 </html>
