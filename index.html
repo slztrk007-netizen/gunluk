@@ -108,13 +108,13 @@ body[data-kagit=kraft]{--sayfa:#f1e0bf}body[data-kagit=nane]{--sayfa:#e6f6ec}
 #oynatici input{flex:1;min-width:0}body.koyu #oynatici{background:#3a3342}
 @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body>*:not(#yazdirAlan){display:none!important}#yazdirAlan{display:block}.ypg{page-break-after:always;padding:20px;font-size:16px;line-height:1.6;white-space:pre-wrap;color:#333}.ypg img{max-width:100%}.ypg img.foto{max-width:60%}.ypk{height:95vh;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:bold;text-align:center;page-break-after:always;background-size:cover;background-position:center}}
 button:disabled{opacity:.4}
-.yanOk{position:fixed;top:50%;transform:translateY(-50%);z-index:30;width:40px;height:76px;padding:0;border-radius:999px;font-size:1.8rem;line-height:1;background:var(--kapak);color:var(--yazi);box-shadow:0 2px 8px #0003;opacity:.92}
-.yanSol{left:4px}.yanSag{right:4px}
+.defterSatir{display:flex;align-items:center;justify-content:center;gap:4px;width:100%}
+.yanOk{flex:0 0 auto;width:40px;height:76px;padding:0;border-radius:999px;font-size:1.8rem;line-height:1;background:var(--kapak);color:var(--yazi);box-shadow:0 2px 8px #0003;opacity:.92}
 @media (min-width:761px){:root{--sw:min(var(--sayfaw),calc((100vw - 170px)/2))}}
 /* ===== TELEFON ===== */
 @media (max-width:760px){
-.yanOk{width:30px;height:60px;font-size:1.4rem;opacity:.78}
-:root{--mh:calc(100vh - 250px);--mh:calc(100dvh - 250px)}
+.yanOk{width:28px;height:60px;font-size:1.4rem;opacity:.85}
+:root{--mh:calc(100vh - 300px);--mh:calc(100dvh - 300px);--sw:calc((100vw - 80px)/2)}
 body{padding:6px 6px calc(6px + env(safe-area-inset-bottom));min-height:100dvh}
 h1{font-size:1.1rem;margin:2px 0}
 input[type=text],input[type=date],select{font-size:16px;padding:7px 12px}
@@ -123,12 +123,12 @@ input[type=text],input[type=date],select{font-size:16px;padding:7px 12px}
 .kapakAraclar button{padding:9px 14px}
 .gezin button{padding:10px 14px;flex:0 0 auto}
 .gezin #sayfaBilgi{flex:1}
-.gezin{position:sticky;bottom:0;z-index:10;background:var(--arka);padding:6px 0 calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 8px -6px #0002}
-.acikDefter{width:100%;max-width:560px}
-.yaprak{width:100%;height:max(320px,var(--mh))}
-#sagYaprak{display:none}
-.sayfaYuzu{padding:14px 12px}
-.icerik{padding-bottom:60px}
+.gezin{position:static;padding:0;box-shadow:none}
+.tarihBaslik{font-size:.68rem;height:auto;min-height:28px;line-height:1.2}
+.ruhBtn{font-size:1rem}
+.yaprak{width:var(--sw);height:max(320px,var(--mh))}
+.sayfaYuzu{padding:10px 8px}
+.icerik{height:calc(100% - 44px);padding-bottom:40px}
 #altCubuk{position:sticky;top:0;z-index:10;width:100%;background:var(--arka);padding:calc(4px + env(safe-area-inset-top)) 0 4px;box-shadow:0 6px 8px -6px #0002}
 #altCubuk .arac,#altCubuk .stickerler{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;width:100%;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 #altCubuk .stickerler{background:#ffffffcc;border-radius:14px;padding:2px 6px}
@@ -171,8 +171,12 @@ input[type=text],input[type=date],select{font-size:16px;padding:7px 12px}
 </div>
 
 <div id="defter">
-  <button id="geriBtn" class="yanOk yanSol" aria-label="Önceki sayfa">‹</button><button id="ileriBtn" class="yanOk yanSag" aria-label="Sonraki sayfa">›</button>
   <div id="altCubuk">
+    <div class="gezin">
+      <button id="gAlBtn" title="Geri al">↩️ Geri al</button>
+      <span id="sayfaBilgi"></span>
+      <button id="ilAlBtn" title="İleri al">İleri al ↪️</button>
+    </div>
     <div id="sesDurum"></div>
     <div class="stickerler" id="stickerler">
       <span>🌟</span><span>🎉</span><span>❤️</span><span>🔥</span><span>✨</span><span>🌙</span><span>☀️</span><span>🌧️</span><span>🌸</span><span>🐱</span><span>🐶</span><span>🍕</span><span>🎵</span><span>📚</span><span>☕</span><span>💪</span><span>🙏</span><span>✅</span><span id="artiBtn" title="Daha fazla">➕</span>
@@ -234,15 +238,13 @@ input[type=text],input[type=date],select{font-size:16px;padding:7px 12px}
   </div>
 
 
-  <div class="acikDefter" id="acikDefter">
-    <div class="yaprak sol" id="solYaprak"></div>
-    <div class="yaprak sag" id="sagYaprak"></div>
-  </div>
-
-  <div class="gezin">
-    <button id="gAlBtn" title="Geri al">↩️ Geri al</button>
-    <span id="sayfaBilgi"></span>
-    <button id="ilAlBtn" title="İleri al">İleri al ↪️</button>
+  <div class="defterSatir">
+    <button id="geriBtn" class="yanOk" aria-label="Önceki sayfa">‹</button>
+    <div class="acikDefter" id="acikDefter">
+      <div class="yaprak sol" id="solYaprak"></div>
+      <div class="yaprak sag" id="sagYaprak"></div>
+    </div>
+    <button id="ileriBtn" class="yanOk" aria-label="Sonraki sayfa">›</button>
   </div>
 
   <div class="kutu">
@@ -427,7 +429,7 @@ function yaprakCiz(el,d){
 }
 function ciz(){
   if(dinliyor)sesDurdur();
-  const tek=mq.matches,sag=new Date(sol);sag.setDate(sag.getDate()+1);
+  const tek=false,sag=new Date(sol);sag.setDate(sag.getDate()+1);
   secFoto=null;sonAralik=null;
   yaprakCiz($('solYaprak'),sol);
   if(!tek)yaprakCiz($('sagYaprak'),sag);else $('sagYaprak').innerHTML='';
@@ -437,9 +439,8 @@ function ciz(){
   aktif=hepsi.find(x=>x.dataset.k===anahtar(bugun))||hepsi[0]||null;
 }
 function cevir(yon){
-  const adim=(mq.matches?1:2)*(yon==='ileri'?1:-1);
+  const adim=2*(yon==='ileri'?1:-1);
   const git=()=>{sol.setDate(sol.getDate()+adim);ciz()};
-  if(mq.matches)return git();
   const anim=document.createElement('div');
   anim.className='cevirAnim '+yon;anim.innerHTML='<div class="yuz"></div>';
   $('acikDefter').appendChild(anim);
